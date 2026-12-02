@@ -27,10 +27,3 @@ if (!WALLETCONNECT_PROJECT_ID)
     throw new Error(
         "A valid NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID env variable is needed",
     );
-
-// Bearer token Yeelds backend. Optional/non-throwing here since
-// this file is also evaluated in client bundles; the required check and the
-// server-only guard live in src/commons/server.ts, the only module that
-// actually consumes the value.
-export const YEELDS_API_TOKEN: string | undefined =
-    process.env.YEELDS_API_TOKEN;

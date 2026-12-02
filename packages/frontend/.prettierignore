@@ -4,3 +4,4 @@ out
 build
 .turbo
 next-env.d.ts
+src/data/mock

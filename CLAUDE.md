@@ -31,10 +31,8 @@ Run everything from the root (`pnpm lint`/`format`/`build` →
   skip the stale-cache concern but follow the same rule. Either way, a new var
   touches four places: `src/commons/env.ts`, `.env.example`, `turbo.json`, and
   this list. Current vars: `NEXT_PUBLIC_ENVIRONMENT`,
-  `NEXT_PUBLIC_UMAMI_WEBSITE_ID`, `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`
-  (required, throwing — Reown project id for wallet connection), and
-  `YEELDS_API_TOKEN` (the first server-only one — see `src/commons/server.ts`
-  below).
+  `NEXT_PUBLIC_UMAMI_WEBSITE_ID` and `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`
+  (required, throwing — Reown project id for wallet connection).
 
 ## Naming
 
@@ -163,6 +161,17 @@ export function useOpportunities({
   `src/context/`, with a `useX()` accessor that throws outside its provider — no
   Redux, no Zustand.
 
+**The app serves mocked data, not the live backend.** The
+`src/app/api/[...endpoint]` Route Handler answers every `/api/v1/*` call the
+SDK makes from a static API snapshot in `src/data/mock/` (server-only, never in
+the client bundle), reimplementing the backend's filtering, sorting,
+pagination and error shape in memory (`src/data/mock/index.ts`). Timestamps
+are shifted at read time so the newest snapshot point is always "now". Server
+components that need the data (e.g. `generateMetadata`) call
+`@/src/data/mock` directly. Refresh the snapshot with
+`YEELDS_API_TOKEN=<token> node scripts/snapshot-mock-data.mjs` from
+`packages/frontend`. The layout shows a "mocked data" banner on every page.
+
 ## i18n
 
 `next-intl`. Every route lives under `src/app/[locale]/`.
@@ -196,17 +205,16 @@ A required var is cast to its real type (the throw below is what makes that cast
 true); an optional var is typed `string | undefined` with no throw. **Never read
 `process.env` anywhere else.** Deployment hostnames aren't env vars — they live
 in `@yeelds/sdk`'s `SERVICE_URLS`, keyed by `Environment`.
-`src/commons/index.ts` builds one client per environment and exports the
-resolved `YEELDS_API_CLIENT`; hooks import it and never think about the
-deployment.
+`src/commons/index.ts` exports `YEELDS_API_CLIENT`, pointed at the app's own
+`/api/` Route Handler; hooks import it and never think about where the data
+comes from.
 
-**Server-only secrets**: a var with no `NEXT_PUBLIC_` prefix (e.g.
-`YEELDS_API_TOKEN`) is read once in `env.ts` as **optional, non-throwing** —
-`env.ts` is imported by client components too, and a throwing read there would
-crash every browser load. The required check lives in `src/commons/server.ts`,
-guarded with `import "server-only"` so an accidental client import fails the
-build instead of shipping the secret. Only server-side code (e.g. a Route
-Handler) imports from `server.ts`.
+**Server-only secrets**: a var with no `NEXT_PUBLIC_` prefix is read once in
+`env.ts` as **optional, non-throwing** — `env.ts` is imported by client
+components too, and a throwing read there would crash every browser load. The
+required check goes in a separate module guarded with `import "server-only"`
+so an accidental client import fails the build instead of shipping the secret.
+There are none at the moment.
 
 ## Keeping docs in sync
 

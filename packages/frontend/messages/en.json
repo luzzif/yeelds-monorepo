@@ -20,6 +20,9 @@
             "telegram": "Telegram"
         }
     },
+    "layout": {
+        "mockDataBanner": "The data shown here is mocked"
+    },
     "opportunities": {
         "title": "Opportunities",
         "metaTitle": "Yield Opportunities - Compare APY Across Protocols",
